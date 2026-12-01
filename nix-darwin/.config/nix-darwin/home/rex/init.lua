@@ -134,4 +134,4 @@ float_toggle_action({
   prefix = "hunk ",
   command = { "zsh", "-ic", "hdm" },
 })
-rex.bind("cmd+opt+;", "hunk_float")
+rex.bind("cmd+opt+semicolon", "hunk_float")
