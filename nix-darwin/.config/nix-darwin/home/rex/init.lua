@@ -39,15 +39,13 @@ rex.bind("cmd+opt+right", "client.tab.next")
 --   Font (Iosevka 9), option-as-alt, background, and window styling are set
 --   in the Rex app's settings, not the config file.
 
-local LAZYGIT_PREFIX = "lazygit "
-
-local function find_lazygit_layer(view, bid, label)
+local function find_float_layer(view, bid, prefix, label)
   local by_label
   for _, window in ipairs(view.windows or {}) do
     for _, layer in ipairs(window.layers or {}) do
       if layer.kind ~= "tiled" then
         for _, block in ipairs(layer.blocks or {}) do
-          if block.block_id == bid and (block.label or ""):sub(1, #LAZYGIT_PREFIX) == LAZYGIT_PREFIX then
+          if block.block_id == bid and (block.label or ""):sub(1, #prefix) == prefix then
             return layer
           end
           if block.label == label then
@@ -60,9 +58,9 @@ local function find_lazygit_layer(view, bid, label)
   return by_label
 end
 
-local function ensure_lazygit_layer(sid, view, bid, cwd)
-  local label = LAZYGIT_PREFIX .. cwd
-  local layer = find_lazygit_layer(view, bid, label)
+local function ensure_float_layer(sid, view, bid, cwd, spec)
+  local label = spec.prefix .. cwd
+  local layer = find_float_layer(view, bid, spec.prefix, label)
   if layer then
     return layer.layer_id, layer.state, false
   end
@@ -75,49 +73,65 @@ local function ensure_lazygit_layer(sid, view, bid, cwd)
       block = {
         flavor = "com.superlogical.terminal.shell",
         label = label,
-        options = { command = { "lazygit" }, cwd = cwd },
+        options = { command = spec.command, cwd = cwd },
       },
     },
   })
   return created.layer_id, "normal", true
 end
 
-rex.action({
+local function float_toggle_action(spec)
+  rex.action({
+    name = spec.name,
+    title = spec.title,
+    run = function(ctx)
+      local sid = ctx.session_id
+      local bid = ctx.block_id
+
+      local process = rex.call("block.method", {
+        session_id = sid,
+        block_id = bid,
+        method = "process",
+        args = {},
+      })
+      local cwd = process.foreground and process.foreground.cwd or os.getenv("HOME")
+
+      local view = rex.call("session.view", { session_id = sid })
+      local layer_id, state, created = ensure_float_layer(sid, view, bid, cwd, spec)
+      if created then
+        return
+      end
+
+      if state == "minimized" then
+        rex.call("session.set_layer_state", {
+          session_id = sid,
+          layer_id = layer_id,
+          state = "normal",
+          focus = true,
+        })
+      else
+        rex.call("session.set_layer_state", {
+          session_id = sid,
+          layer_id = layer_id,
+          state = "minimized",
+        })
+      end
+    end,
+  })
+end
+
+float_toggle_action({
   name = "lazygit_float",
   title = "Toggle floating lazygit",
-  run = function(ctx)
-    local sid = ctx.session_id
-    local bid = ctx.block_id
-
-    local process = rex.call("block.method", {
-      session_id = sid,
-      block_id = bid,
-      method = "process",
-      args = {},
-    })
-    local cwd = process.foreground and process.foreground.cwd or os.getenv("HOME")
-
-    local view = rex.call("session.view", { session_id = sid })
-    local layer_id, state, created = ensure_lazygit_layer(sid, view, bid, cwd)
-    if created then
-      return
-    end
-
-    if state == "minimized" then
-      rex.call("session.set_layer_state", {
-        session_id = sid,
-        layer_id = layer_id,
-        state = "normal",
-        focus = true,
-      })
-    else
-      rex.call("session.set_layer_state", {
-        session_id = sid,
-        layer_id = layer_id,
-        state = "minimized",
-      })
-    end
-  end,
+  prefix = "lazygit ",
+  command = { "lazygit" },
 })
-
 rex.bind("cmd+opt+l", "lazygit_float")
+
+float_toggle_action({
+  name = "hunk_float",
+  title = "Toggle floating hunk diff vs main",
+  prefix = "hunk ",
+  command = { "zsh", "-ic", "hdm" },
+})
+rex.bind("cmd+opt+;", "hunk_float")
