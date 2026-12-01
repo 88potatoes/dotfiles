@@ -1,6 +1,6 @@
 # Shared home-manager config — imported by flake.nix, parameterized by username.
 # Paths are relative to this file (modules/), so dotfiles are at ../home/.
-username: { pkgs, lib, ... }: {
+username: { config, pkgs, lib, ... }: {
   home.stateVersion = "24.11";
   home.username = username;
   home.packages = with pkgs; [
@@ -93,7 +93,7 @@ username: { pkgs, lib, ... }: {
   # Skip `bob use` — it just copies a convenience proxy (fails during activation).
   # nvim is already on PATH via ~/.local/share/bob/nvim-bin/.
   home.activation.installBobNvim = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run ${pkgs.unstable.bob-nvim}/bin/bob install 0.11.3
+    run env HOME=${config.home.homeDirectory} ${pkgs.unstable.bob-nvim}/bin/bob install 0.11.3 || true
   '';
 
   # Register Rectangle as a login item on macOS startup
