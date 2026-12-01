@@ -69,6 +69,7 @@
       "obs"
       "todoist-app"
       "helium-browser"
+      "handy"
     ];
   };
 }
