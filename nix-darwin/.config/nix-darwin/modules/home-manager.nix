@@ -19,6 +19,7 @@ username: { config, pkgs, lib, ... }: {
     "kitty/kitty.conf".source = ../home/kitty/kitty.conf;
 
     "lazygit/config.yml".source = ../home/lazygit/config.yml;
+    "jj/config.toml".source = ../home/jj/config.toml;
 
     "zellij/config.kdl".source = ../home/zellij/config.kdl;
     "zellij/layouts/blog.kdl".source = ../home/zellij/layouts/blog.kdl;
