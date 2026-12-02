@@ -26,7 +26,6 @@ pkgs: with pkgs; [
   yazi
   zellij
   lazygit
-  pkgs.unstable.jujutsu
 
   # nix utils
   nix-output-monitor
@@ -50,7 +49,6 @@ pkgs: with pkgs; [
   # languages
   openjdk
   lazygit
-  pkgs.unstable.jujutsu
   gitleaks
   pre-commit
   just

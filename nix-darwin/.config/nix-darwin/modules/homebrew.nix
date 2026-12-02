@@ -25,6 +25,7 @@
     brews = [
       "hunk"
       "worktrunk"
+      "jj"
       "railway"
       "uv"
       "colima"
