@@ -6,3 +6,12 @@ email = "eric@heidihealth.com"
 
 [ui]
 default-command = "log"
+
+[aliases]
+bc = ["bookmark", "create", "-r", "@-"]
+pb = ["git", "push", "--bookmark"]
+pc = ["git", "push", "-c", "@-"]
+wa = ["workspace", "add"]
+wl = ["workspace", "list"]
+wf = ["workspace", "forget"]
+wu = ["workspace", "update-stale"]
