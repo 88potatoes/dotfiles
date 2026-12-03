@@ -135,3 +135,26 @@ float_toggle_action({
   command = { "zsh", "-ic", "hdm" },
 })
 rex.bind("cmd+opt+;", "hunk_float")
+
+rex.action({
+  name = "run_float",
+  title = "Run a command in a floating pane",
+  args = { command = "string", cwd = "string?" },
+  run = function(ctx, args)
+    rex.call("session.new_layer", {
+      session_id = ctx.session_id,
+      bounds = { 0.1, 0.1, 0.8, 0.8 },
+      focus = true,
+      layout = {
+        block = {
+          flavor = "com.superlogical.terminal.shell",
+          label = "run " .. args.command,
+          options = {
+            command = { "zsh", "-ic", args.command .. "\nexec zsh -i" },
+            cwd = args.cwd or os.getenv("HOME"),
+          },
+        },
+      },
+    })
+  end,
+})
