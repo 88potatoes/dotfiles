@@ -222,32 +222,30 @@ rex.bind("cmd+l", "ticket_session")
 
 rex.action({
   name = "babysit_pr",
-  title = "Babysit a PR in the Babysitters session",
+  title = "Babysit the PR link on the clipboard",
   run = function()
-    local ref = first_value(rex.ui.input({ title = "PR link or branch to babysit" }))
-    if not ref or ref == "" then
-      return
-    end
-
-    local repo = ref:match("github%.com/[^/]+/([^/]+)/pull/")
-    if not repo then
-      local listed = rex.exec({
-        "sh",
-        "-c",
-        'for d in "$HOME"/Code/*/; do [ -d "$d.git" ] && basename "$d"; done',
+    local clip = rex.exec({ "pbpaste" }).stdout or ""
+    local ref = clip:match("https://github%.com/[^/%s]+/[^/%s]+/pull/%d+")
+    local repo = ref and ref:match("github%.com/[^/]+/([^/]+)/pull/")
+    if not ref then
+      rex.exec({
+        "osascript",
+        "-e",
+        'display notification "Copy a GitHub PR link first" with title "Babysit"',
       })
-      local items = {}
-      for name in listed.stdout:gmatch("[^\n]+") do
-        items[#items + 1] = { id = name, title = name }
-      end
-      repo = first_value(rex.ui.pick({ title = "Repo", items = items }))
-      if not repo then
-        return
-      end
+      return
     end
 
     local home = os.getenv("HOME")
     local cwd = home .. "/Code/" .. repo
+    if rex.exec({ "test", "-d", cwd .. "/.git" }).code ~= 0 then
+      rex.exec({
+        "osascript",
+        "-e",
+        'display notification "No local clone at ~/Code/' .. repo .. '" with title "Babysit"',
+      })
+      return
+    end
     local label = ref:match("/pull/(%d+)")
     label = label and (repo .. "#" .. label) or ref
     local layout = {
