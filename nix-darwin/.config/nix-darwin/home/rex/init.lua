@@ -219,3 +219,63 @@ rex.action({
   end,
 })
 rex.bind("cmd+l", "ticket_session")
+
+rex.action({
+  name = "babysit_pr",
+  title = "Babysit a PR in the Babysitters session",
+  run = function()
+    local ref = first_value(rex.ui.input({ title = "PR link or branch to babysit" }))
+    if not ref or ref == "" then
+      return
+    end
+
+    local repo = ref:match("github%.com/[^/]+/([^/]+)/pull/")
+    if not repo then
+      local listed = rex.exec({
+        "sh",
+        "-c",
+        'for d in "$HOME"/Code/*/; do [ -d "$d.git" ] && basename "$d"; done',
+      })
+      local items = {}
+      for name in listed.stdout:gmatch("[^\n]+") do
+        items[#items + 1] = { id = name, title = name }
+      end
+      repo = first_value(rex.ui.pick({ title = "Repo", items = items }))
+      if not repo then
+        return
+      end
+    end
+
+    local home = os.getenv("HOME")
+    local cwd = home .. "/Code/" .. repo
+    local label = ref:match("/pull/(%d+)")
+    label = label and (repo .. "#" .. label) or ref
+    local layout = {
+      block = {
+        flavor = "com.superlogical.terminal.shell",
+        label = label,
+        options = {
+          command = { "zsh", "-ic", 'babysit-pr "$1" "$2"; exec zsh -i', "babysit-pr", cwd, ref },
+          cwd = cwd,
+        },
+      },
+    }
+
+    local session_id
+    for _, session in ipairs(rex.call("session.list").sessions or {}) do
+      if session.label == "Babysitters" then
+        session_id = session.session_id
+      end
+    end
+
+    if session_id then
+      rex.call("session.new_window", { session_id = session_id, window_label = label, layout = layout })
+    else
+      rex.call("session.create", {
+        label = "Babysitters",
+        initial_windows = { { window_label = label, layout = layout } },
+      })
+    end
+  end,
+})
+rex.bind("cmd+b", "babysit_pr")
