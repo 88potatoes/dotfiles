@@ -18,7 +18,7 @@ else
 fi
 
 if git show-ref --verify --quiet "refs/heads/$branch"; then
-  exec wt switch "$branch" -x pi -- "$prompt"
+  exec wt switch "$branch" -x pi -- --provider openrouter --model anthropic/claude-sonnet-5.5 "$prompt"
 else
-  exec wt switch --create "$branch" -x pi -- "$prompt"
+  exec wt switch --create "$branch" -x pi -- --provider openrouter --model anthropic/claude-sonnet-5.5 "$prompt"
 fi
