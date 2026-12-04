@@ -158,3 +158,64 @@ rex.action({
     })
   end,
 })
+
+local function first_value(answer)
+  if type(answer) == "string" then
+    return answer
+  end
+  if type(answer) ~= "table" or answer.cancelled then
+    return nil
+  end
+  if answer.text then
+    return answer.text
+  end
+  if answer.ids then
+    return answer.ids[1]
+  end
+  return answer[1]
+end
+
+rex.action({
+  name = "ticket_session",
+  title = "New session: execute ticket in a worktree",
+  run = function()
+    local listed = rex.exec({
+      "sh",
+      "-c",
+      'for d in "$HOME"/Code/*/; do [ -d "$d.git" ] && basename "$d"; done',
+    })
+    local items = {}
+    for name in listed.stdout:gmatch("[^\n]+") do
+      items[#items + 1] = { id = name, title = name }
+    end
+
+    local repo = first_value(rex.ui.pick({ title = "Repo", items = items }))
+    if not repo then
+      return
+    end
+
+    local ref = first_value(rex.ui.input({ title = "Linear ticket ID, URL, or branch" }))
+    if not ref or ref == "" then
+      return
+    end
+
+    local home = os.getenv("HOME")
+    rex.call("session.create", {
+      label = ref:match("[A-Za-z]+%-%d+") or ref,
+      initial_windows = {
+        {
+          layout = {
+            block = {
+              flavor = "com.superlogical.terminal.shell",
+              options = {
+                command = { "zsh", "-ic", 'ticket-session "$1" "$2"; exec zsh -i', "ticket-session", home .. "/Code/" .. repo, ref },
+                cwd = home .. "/Code/" .. repo,
+              },
+            },
+          },
+        },
+      },
+    })
+  end,
+})
+rex.bind("cmd+l", "ticket_session")

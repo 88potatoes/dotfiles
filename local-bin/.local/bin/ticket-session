@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="${1:?usage: ticket-session <repo-path> <linear-id|linear-url|branch>}"
+ref="${2:?usage: ticket-session <repo-path> <linear-id|linear-url|branch>}"
+
+ticket="$(printf '%s' "$ref" | grep -oiE '[a-z]+-[0-9]+' | head -1 | tr '[:lower:]' '[:upper:]' || true)"
+
+cd "$repo"
+
+if [[ -n "$ticket" && "$ref" != */* || "$ref" == http* ]]; then
+  existing="$(git for-each-ref --format='%(refname:short)' "refs/heads/*$(printf '%s' "$ticket" | tr '[:upper:]' '[:lower:]')*" | head -1)"
+  branch="${existing:-eric/$(printf '%s' "$ticket" | tr '[:upper:]' '[:lower:]')}"
+  prompt="Execute Linear ticket $ticket. Fetch it with the Linear MCP, read the description and comments, then plan and implement it in this worktree. When done, commit, push, and open a PR using the pr skill."
+else
+  branch="$ref"
+  prompt="You are on branch $branch. If the branch name has a Linear ticket ID, fetch that ticket with the Linear MCP and execute it. Otherwise inspect the branch and continue the work. When done, commit, push, and open a PR using the pr skill (or update the existing one)."
+fi
+
+if git show-ref --verify --quiet "refs/heads/$branch"; then
+  exec wt switch "$branch" -x pi -- "$prompt"
+else
+  exec wt switch --create "$branch" -x pi -- "$prompt"
+fi
