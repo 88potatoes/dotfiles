@@ -136,6 +136,14 @@ float_toggle_action({
 })
 rex.bind("cmd+opt+;", "hunk_float")
 
+float_toggle_action({
+  name = "hunk_worktree_float",
+  title = "Toggle floating hunk diff of working tree vs main",
+  prefix = "hunk-worktree ",
+  command = { "zsh", "-ic", "hdw || read -k1 '?hunk failed. Press any key to close.'" },
+})
+rex.bind("cmd+opt+'", "hunk_worktree_float")
+
 rex.action({
   name = "run_float",
   title = "Run a command in a floating pane",

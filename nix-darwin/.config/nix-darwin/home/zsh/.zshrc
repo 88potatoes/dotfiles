@@ -70,6 +70,11 @@ hdm() {
   local base="${1:-$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo main)}"
   hunk diff "$base...HEAD"
 }
+# diff working tree (incl. unstaged) against merge-base, e.g. `hdw` or `hdw origin/main`
+hdw() {
+  local base="${1:-$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo main)}"
+  hunk diff "$(git merge-base "$base" HEAD)"
+}
 alias vim="nvim"
 alias taks="task"
 # end git
