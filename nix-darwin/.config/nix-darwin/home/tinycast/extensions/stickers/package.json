@@ -14,6 +14,12 @@
       "mode": "no-view"
     },
     {
+      "name": "clipboard-images",
+      "title": "Save Clipboard Image as Sticker",
+      "description": "Browse images in your clipboard history and save one to your stickers",
+      "mode": "view"
+    },
+    {
       "name": "stickers",
       "title": "Stickers",
       "description": "Browse saved stickers and copy or paste them anywhere",

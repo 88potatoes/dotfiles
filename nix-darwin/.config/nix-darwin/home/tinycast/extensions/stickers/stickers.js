@@ -101,6 +101,13 @@ function Stickers() {
     },
   });
 
+  const pickAction = h(Action.Push, {
+    icon: Icon.Clipboard,
+    title: "Pick from Clipboard History",
+    shortcut: { modifiers: ["cmd", "shift"], key: "s" },
+    target: h(require("./clipboard-images"), { onSave: reload }),
+  });
+
   return h(
     Grid,
     {
@@ -112,7 +119,8 @@ function Stickers() {
         ActionPanel,
         null,
         h(Action.ShowInFinder, { path: stickersDir(), title: "Open Stickers Folder" }),
-        saveAction
+        saveAction,
+        pickAction
       ),
     },
     h(Grid.EmptyView, { title: 'No stickers yet. Copy an image anywhere and run "Save Sticker from Clipboard".' }),
@@ -124,7 +132,7 @@ function Stickers() {
           title: sticker.name,
           subtitle: sticker.ext,
           content: { source: sticker.filePath, tooltip: `${sticker.name}.${sticker.ext}` },
-          actions: actionsFor(sticker, reload, saveAction),
+          actions: actionsFor(sticker, reload, [saveAction, pickAction]),
         }
       )
     )

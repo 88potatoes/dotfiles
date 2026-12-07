@@ -9,7 +9,9 @@ const os = require("node:os");
 const run = promisify(execFile);
 
 // Tinycast's own clipboard history captures images from every app and stores them as files.
-const HISTORY_DB = path.join(os.homedir(), "Library/Application Support/com.tinycast.app/clipboard.sqlite3");
+const HISTORY_DB = ["com.abueammar.tinycast", "com.tinycast.app"]
+  .map((id) => path.join(os.homedir(), "Library/Application Support", id, "clipboard.sqlite3"))
+  .find((p) => fs.existsSync(p));
 
 const STICKER_SIZE = 128;
 const GIF_HELPER = path.join(__dirname, "assets", "square-gif.swift");
@@ -100,16 +102,37 @@ async function processSticker(srcPath, baseName) {
 
 // Newest image in Tinycast's clipboard history — covers "Copy Image" in browsers,
 // which never reaches Clipboard.read() because Tinycast's clipboard API is text-only.
-async function newestHistoryImage() {
+async function historyImages(limit) {
+  if (!HISTORY_DB) return [];
   try {
     const { stdout } = await run("/usr/bin/sqlite3", [
       "-readonly", HISTORY_DB,
-      "SELECT image_path FROM items WHERE kind='image' AND image_path IS NOT NULL ORDER BY created_at DESC LIMIT 1",
+      `SELECT image_path FROM items WHERE kind='image' AND image_path IS NOT NULL ORDER BY created_at DESC LIMIT ${Number(limit)}`,
     ]);
-    const imagePath = stdout.trim();
-    if (imagePath && fs.existsSync(imagePath)) return imagePath;
-  } catch {}
-  return null;
+    return stdout
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((p) => p && fs.existsSync(p));
+  } catch {
+    return [];
+  }
+}
+
+async function newestHistoryImage() {
+  const [imagePath] = await historyImages(1);
+  return imagePath || null;
+}
+
+async function saveStickerFromFile(srcPath) {
+  fs.mkdirSync(stickersDir(), { recursive: true });
+  try {
+    const saved = await processSticker(srcPath, defaultBaseName());
+    await showHUD(`Saved sticker "${path.basename(saved)}"`);
+    return saved;
+  } catch (error) {
+    await toast({ style: "Failure", title: "Could not save sticker", message: error.message });
+    return null;
+  }
 }
 
 async function saveSticker() {
@@ -158,3 +181,5 @@ async function saveSticker() {
 
 module.exports = saveSticker;
 module.exports.default = saveSticker;
+module.exports.historyImages = historyImages;
+module.exports.saveStickerFromFile = saveStickerFromFile;
