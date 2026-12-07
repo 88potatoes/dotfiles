@@ -132,7 +132,7 @@ float_toggle_action({
   name = "hunk_float",
   title = "Toggle floating hunk diff vs main",
   prefix = "hunk ",
-  command = { "zsh", "-ic", "hdm" },
+  command = { "zsh", "-ic", "hdm || read -k1 '?hunk failed. Press any key to close.'" },
 })
 rex.bind("cmd+opt+;", "hunk_float")
 
