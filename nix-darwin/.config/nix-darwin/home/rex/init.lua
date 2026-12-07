@@ -80,6 +80,22 @@ local function ensure_float_layer(sid, view, bid, cwd, spec)
   return created.layer_id, "normal", true
 end
 
+local function minimize_other_floats(sid, view, keep_layer_id)
+  for _, window in ipairs(view.windows or {}) do
+    if window.window_id == view.active_window_id then
+      for _, layer in ipairs(window.layers or {}) do
+        if layer.kind ~= "tiled" and layer.layer_id ~= keep_layer_id and layer.state ~= "minimized" then
+          rex.call("session.set_layer_state", {
+            session_id = sid,
+            layer_id = layer.layer_id,
+            state = "minimized",
+          })
+        end
+      end
+    end
+  end
+end
+
 local function float_toggle_action(spec)
   rex.action({
     name = spec.name,
@@ -98,6 +114,9 @@ local function float_toggle_action(spec)
 
       local view = rex.call("session.view", { session_id = sid })
       local layer_id, state, created = ensure_float_layer(sid, view, bid, cwd, spec)
+      if created or state == "minimized" then
+        minimize_other_floats(sid, view, layer_id)
+      end
       if created then
         return
       end
