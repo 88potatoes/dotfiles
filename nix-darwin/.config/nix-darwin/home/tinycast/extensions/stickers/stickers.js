@@ -89,6 +89,17 @@ function Stickers() {
     return listStickers();
   }, [tick]);
 
+  const saveAction = h(Action, {
+    icon: Icon.Plus,
+    title: "Save Sticker from Clipboard",
+    shortcut: { modifiers: ["cmd"], key: "s" },
+    onAction: async () => {
+      const saveSticker = require("./save-sticker");
+      await saveSticker();
+      reload();
+    },
+  });
+
   return h(
     Grid,
     {
@@ -100,15 +111,7 @@ function Stickers() {
         ActionPanel,
         null,
         h(Action.ShowInFinder, { path: stickersDir(), title: "Open Stickers Folder" }),
-        h(Action, {
-          icon: Icon.Plus,
-          title: "Save Sticker from Clipboard",
-          onAction: async () => {
-            const saveSticker = require("./save-sticker");
-            await saveSticker();
-            reload();
-          },
-        })
+        saveAction
       ),
     },
     h(Grid.EmptyView, { title: 'No stickers yet. Copy an image anywhere and run "Save Sticker from Clipboard".' }),
@@ -120,7 +123,7 @@ function Stickers() {
           title: sticker.name,
           subtitle: sticker.ext,
           content: { source: sticker.filePath, tooltip: `${sticker.name}.${sticker.ext}` },
-          actions: actionsFor(sticker, reload),
+          actions: actionsFor(sticker, reload, saveAction),
         }
       )
     )
