@@ -9,4 +9,6 @@ Babysit the current branch's CI until it is green, or until unfixable.
 2. Pick mode and follow the chosen skill end-to-end. Fix only the smallest thing that unblocks green. No refactors, no functional changes.
 3. Loop: detect failure → minimal fix → push → re-check. Stop when green, blocked, or 1h elapsed.
 
+4. Review comments: fix and resolve suggestion/non-critical ones. If a comment is critical, don't resolve it; tell the user.
+
 Optional target ref: `$1` (default: current `HEAD`).

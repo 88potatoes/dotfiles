@@ -6,6 +6,6 @@ ref="${2:?usage: babysit-pr <repo-path> <pr-url>}"
 
 cd "$repo"
 
-prompt="Babysit this PR non-stop: $ref (open it with gh pr view). Read the babysit-work-context and ci-sentinel skills first. Loop: check CI and review comments, fix failures, resolve main-branch conflicts, and push. Between checks run 'sleep 120' so you poll instead of spinning. If the PR is not approved yet, keep polling for approval too. Once the PR is approved with green CI (or it is merged or closed), stop and run 'rex block close \"\$REX_BLOCK\"' as your very last action to close this tab."
+prompt="Babysit this PR non-stop: $ref (open it with gh pr view). Read the babysit-work-context and ci-sentinel skills first. Loop: check CI and review comments, fix failures, resolve main-branch conflicts, and push. For review comments: fix and resolve 'suggestion' and other non-critical comments yourself; if a comment is critical, do not resolve it, tell me instead. Between checks run 'sleep 120' so you poll instead of spinning. If the PR is not approved yet, keep polling for approval too. Once the PR is approved with green CI (or it is merged or closed), stop and run 'rex block close \"\$REX_BLOCK\"' as your very last action to close this tab."
 
 exec wt switch "$ref" -x pi -- --provider openrouter --model anthropic/claude-sonnet-5.5 "$prompt"
