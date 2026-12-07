@@ -1,5 +1,6 @@
 const React = require("react");
-const { Action, ActionPanel, Clipboard, closeMainWindow, confirmAlert, Grid, Icon, Toast } = require("@raycast/api");
+const { Action, ActionPanel, Clipboard, closeMainWindow, confirmAlert, Grid, Icon } = require("@raycast/api");
+const { toast } = require("./toast");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
@@ -31,7 +32,7 @@ const h = React.createElement;
 
 async function copySticker(sticker) {
   await Clipboard.copy({ file: sticker.filePath });
-  await Toast.show({ style: Toast.Style.Success, title: `Copied "${sticker.name}"` });
+  await toast({ style: "Success", title: `Copied "${sticker.name}"` });
 }
 
 async function pasteSticker(sticker) {
@@ -61,7 +62,7 @@ async function deleteSticker(sticker, reload) {
   });
   trashFile(sticker.filePath);
   reload();
-  await Toast.show({ style: Toast.Style.Success, title: `Deleted "${sticker.name}.${sticker.ext}"` });
+  await toast({ style: "Success", title: `Deleted "${sticker.name}.${sticker.ext}"` });
 }
 
 function actionsFor(sticker, reload, extra) {

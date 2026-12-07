@@ -1,4 +1,5 @@
-const { Clipboard, Toast, getPreferenceValues, showHUD } = require("@raycast/api");
+const { Clipboard, getPreferenceValues, showHUD } = require("@raycast/api");
+const { toast } = require("./toast");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const fs = require("node:fs");
@@ -139,8 +140,7 @@ async function saveSticker() {
     }
 
     if (!srcPath || !fs.existsSync(srcPath)) {
-      await Toast.show({
-        style: Toast.Style.Failure,
+      await toast({ style: "Failure",
         title: "No image on clipboard",
         message: "Copy an image first (or copy an image URL).",
       });
@@ -150,7 +150,7 @@ async function saveSticker() {
     const saved = await processSticker(srcPath, baseName);
     await showHUD(`Saved sticker "${path.basename(saved)}"`);
   } catch (error) {
-    await Toast.show({ style: Toast.Style.Failure, title: "Could not save sticker", message: error.message });
+    await toast({ style: "Failure", title: "Could not save sticker", message: error.message });
   } finally {
     if (tempPath) fs.rmSync(tempPath, { force: true });
   }
