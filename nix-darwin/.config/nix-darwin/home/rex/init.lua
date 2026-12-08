@@ -149,19 +149,11 @@ rex.bind("cmd+opt+l", "lazygit_float")
 
 float_toggle_action({
   name = "hunk_float",
-  title = "Toggle floating hunk diff vs main",
-  prefix = "hunk ",
-  command = { "zsh", "-ic", "hdm || read -k1 '?hunk failed. Press any key to close.'" },
-})
-rex.bind("cmd+opt+;", "hunk_float")
-
-float_toggle_action({
-  name = "hunk_worktree_float",
   title = "Toggle floating hunk diff of working tree vs main",
-  prefix = "hunk-worktree ",
+  prefix = "hunk ",
   command = { "zsh", "-ic", "hdw || read -k1 '?hunk failed. Press any key to close.'" },
 })
-rex.bind("cmd+opt+'", "hunk_worktree_float")
+rex.bind("cmd+opt+;", "hunk_float")
 
 rex.action({
   name = "run_float",

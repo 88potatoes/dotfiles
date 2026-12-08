@@ -211,6 +211,7 @@ nix-reload() {
   echo "$profile" > ~/.config/nix-profile
   darwin-rebuild switch --flake "$HOME/dotfiles/nix-darwin/.config/nix-darwin#$profile"
   stow -d "$HOME/dotfiles" local-bin pi
+  command -v rex >/dev/null 2>&1 && rex config reload
 }
 
 # Keep the Rex CLI on PATH (nix-darwin's set-environment wipes Rex's front-of-PATH entry).
