@@ -202,21 +202,59 @@ local function first_value(answer)
   return answer[1]
 end
 
+local function pick_repo()
+  local listed = rex.exec({
+    "sh",
+    "-c",
+    'for d in "$HOME"/Code/*/; do [ -d "$d.git" ] && basename "$d"; done',
+  })
+  local items = {}
+  for name in listed.stdout:gmatch("[^\n]+") do
+    items[#items + 1] = { id = name, title = name }
+  end
+  return first_value(rex.ui.pick({ title = "Repo", items = items }))
+end
+
+rex.action({
+  name = "worktree_session",
+  title = "New session: new worktree",
+  run = function()
+    local repo = pick_repo()
+    if not repo then
+      return
+    end
+
+    local branch = first_value(rex.ui.input({ title = "Worktree name" }))
+    if not branch or branch == "" then
+      return
+    end
+
+    local cwd = os.getenv("HOME") .. "/Code/" .. repo
+    rex.call("session.create", {
+      label = branch,
+      initial_windows = {
+        {
+          layout = {
+            block = {
+              flavor = "com.superlogical.terminal.shell",
+              options = {
+                command = { "zsh", "-ic", 'wt switch -c "$1"; exec zsh -i', "worktree-session", branch },
+                cwd = cwd,
+              },
+            },
+          },
+        },
+      },
+    })
+  end,
+})
+rex.bind("cmd+shift+n", "worktree_session")
+
 rex.action({
   name = "ticket_session",
   title = "New session: execute ticket in a worktree",
   run = function()
-    local listed = rex.exec({
-      "sh",
-      "-c",
-      'for d in "$HOME"/Code/*/; do [ -d "$d.git" ] && basename "$d"; done',
-    })
-    local items = {}
-    for name in listed.stdout:gmatch("[^\n]+") do
-      items[#items + 1] = { id = name, title = name }
-    end
-
-    local repo = first_value(rex.ui.pick({ title = "Repo", items = items }))
+    local repo = pick_repo()
     if not repo then
       return
     end
