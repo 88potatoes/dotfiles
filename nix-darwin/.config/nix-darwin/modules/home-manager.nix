@@ -45,6 +45,7 @@ username: { config, pkgs, lib, ... }: {
 
   home.file = {
     ".zshrc".source = ../home/zsh/.zshrc;
+    "Library/Application Support/lazygit/config.yml".source = ../home/lazygit/config.yml;
   };
 
   programs.brave = {
