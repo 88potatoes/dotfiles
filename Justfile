@@ -12,6 +12,7 @@ _nix_profile := trim(shell("""
 reload profile=_nix_profile:
   darwin-rebuild switch --flake ~/dotfiles/nix-darwin/.config/nix-darwin#{{profile}}
   just stow-all
+  rex config reload
 
 stow-all:
   stow local-bin
