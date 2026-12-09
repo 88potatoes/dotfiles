@@ -30,8 +30,8 @@ os:
   edit: '[ -z "$NVIM" ] && exec nvim {{filename}}; nvim --server "$NVIM" --remote-tab {{filename}} && nvim --server "$NVIM" --remote-send ":lua for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.api.nvim_buf_get_name(b):find(\"lazygit\") then vim.api.nvim_buf_delete(b, {force=true}) end end<CR>"'
   editAtLine: '[ -z "$NVIM" ] && exec nvim +{{line}} {{filename}}; nvim --server "$NVIM" --remote-tab {{filename}} && nvim --server "$NVIM" --remote-send ":{{line}}<CR>:lua for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.api.nvim_buf_get_name(b):find(\"lazygit\") then vim.api.nvim_buf_delete(b, {force=true}) end end<CR>"'
 keybinding:
-  worktrees:
-    viewWorktreeOptions: <disabled>
+  universal:
+    newWorktree: <disabled>
   localBranches:
     viewGitFlowOptions: <disabled>
 customCommands:
