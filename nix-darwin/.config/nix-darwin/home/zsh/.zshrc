@@ -106,7 +106,24 @@ HISTSIZE=1000000
 SAVEHIST=1000000
 setopt EXTENDED_HISTORY HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS
 
-source <(fzf --zsh)
+# Endpoint security adds ~0.25s to every process launch, so cache each tool's
+# init script once per binary version (nix store hash / brew version dir).
+ZSH_INIT_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh-init"
+_cached_init() {
+  local bin=${commands[$1]:A}
+  [[ -n $bin ]] || return 1
+  REPLY="$ZSH_INIT_CACHE/$1-${${bin:h:h}:t}.zsh"
+  [[ -s $REPLY ]] && return 0
+  mkdir -p "$ZSH_INIT_CACHE"
+  rm -f "$ZSH_INIT_CACHE/$1-"*.zsh(N)
+  "${@:2}" >| "$REPLY.$$" && mv -f "$REPLY.$$" "$REPLY" || { rm -f "$REPLY.$$"; return 1; }
+}
+_starship_init() {
+  starship init zsh --print-full-init | grep -v '^PROMPT2='
+  print -r -- "PROMPT2=${(q)$(starship prompt --continuation)}"
+}
+
+_cached_init fzf fzf --zsh && source "$REPLY"
 
 # Copy a file to the clipboard (as a file, for pasting into Finder/apps)
 fcopy() {
@@ -129,8 +146,8 @@ cols() {
 }
 
 
-eval "$(zoxide init zsh)"
-eval "$(starship init zsh)"
+_cached_init zoxide zoxide init zsh && source "$REPLY"
+_cached_init starship _starship_init && source "$REPLY"
 # Zsh plugins (from nixpkgs).
 # Home Manager exposes programs' share/ dirs under the profile; prefer that
 # stable path over globbing the nix store directly.
@@ -174,7 +191,7 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 export PATH="$HOME/.local/share/mise/shims:$PATH"
-eval "$(mise activate zsh)"
+_cached_init mise mise activate zsh && source "$REPLY"
 # Apply mise env immediately. Otherwise fresh shells can show a prompt before the
 # first precmd/chpwd hook adds repo-local tools like node from .nvmrc.
 if typeset -f _mise_hook >/dev/null; then
@@ -194,7 +211,7 @@ wtfev() {
     cd ~/Code/scribe-fe-v2 && git checkout main && git pull && wt switch -c "$1"
 }
 
-if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+_cached_init wt command wt config shell init zsh && source "$REPLY"
 
 # Nix rebuild + restow
 # Usage: nix-reload           → reads profile from ~/.config/nix-profile
@@ -210,6 +227,7 @@ nix-reload() {
   mkdir -p ~/.config
   echo "$profile" > ~/.config/nix-profile
   darwin-rebuild switch --flake "$HOME/dotfiles/nix-darwin/.config/nix-darwin#$profile"
+  rm -rf "$ZSH_INIT_CACHE"
   stow -d "$HOME/dotfiles" local-bin pi
   command -v rex >/dev/null 2>&1 && rex config reload
 }
