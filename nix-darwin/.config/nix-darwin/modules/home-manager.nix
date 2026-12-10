@@ -40,6 +40,7 @@ username: { config, pkgs, lib, ... }: {
 
     "git/ignore".text = ''
       .pi-subagents/*
+      .playwright-mcp/
     '';
   };
 
