@@ -43,6 +43,7 @@ in {
 
   # ── System packages (CLI + GUI) ─────────────────────
   environment.systemPackages = cliPkgs ++ guiPkgs;
+  environment.pathsToLink = [ "/share/zsh-autosuggestions" "/share/zsh-syntax-highlighting" ];
 
   # ── Users ─────────────────────────────────────────
   users.users.${username}.home = "/Users/${username}";

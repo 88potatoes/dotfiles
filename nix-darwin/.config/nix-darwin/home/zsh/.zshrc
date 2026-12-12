@@ -148,23 +148,10 @@ cols() {
 
 _cached_init zoxide zoxide init zsh && source "$REPLY"
 _cached_init starship _starship_init && source "$REPLY"
-# Zsh plugins (from nixpkgs).
-# Home Manager exposes programs' share/ dirs under the profile; prefer that
-# stable path over globbing the nix store directly.
-if [[ -f ~/.nix-profile/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-  source ~/.nix-profile/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-else
-  for f in /nix/store/*-zsh-autosuggestions*/share/zsh-autosuggestions/zsh-autosuggestions.zsh(N); do
-    [[ -f $f ]] && source $f && break
-  done
-fi
-if [[ -f ~/.nix-profile/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
-  source ~/.nix-profile/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-else
-  for f in /nix/store/*-zsh-syntax-highlighting*/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh(N); do
-    [[ -f $f ]] && source $f && break
-  done
-fi
+# Zsh plugins (from nixpkgs), linked into the system profile via pathsToLink.
+for f in /run/current-system/sw/share/zsh-{autosuggestions/zsh-autosuggestions,syntax-highlighting/zsh-syntax-highlighting}.zsh; do
+  [[ -f $f ]] && source $f
+done
 
 if [ -f ~/.zshrc.local ]; then
   source ~/.zshrc.local
