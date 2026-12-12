@@ -42,6 +42,7 @@
       "stripe/stripe-cli/stripe"
       "databricks/tap/databricks"
       "temporal"
+      "bob"
     ];
     casks = [
       "devin-cli"

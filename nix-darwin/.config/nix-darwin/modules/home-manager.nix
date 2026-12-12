@@ -92,11 +92,17 @@ username: { config, pkgs, lib, ... }: {
     run ${pkgs.mise}/bin/mise reshim node
   '';
 
-  # Auto-install neovim 0.11.3 via bob-nvim.
-  # Skip `bob use` — it just copies a convenience proxy (fails during activation).
-  # nvim is already on PATH via ~/.local/share/bob/nvim-bin/.
+  # bob's nvim proxy is a copy of the bob binary and a symlink won't work, so
+  # recopy brew's bob, which has no /nix/store library paths for GC to delete.
   home.activation.installBobNvim = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run env HOME=${config.home.homeDirectory} ${pkgs.unstable.bob-nvim}/bin/bob install 0.11.3 || true
+    if [ -x /opt/homebrew/bin/bob ]; then
+      run env HOME=${config.home.homeDirectory} /opt/homebrew/bin/bob install 0.11.3 || true
+      proxy=${config.home.homeDirectory}/.local/share/bob/nvim-bin/nvim
+      run mkdir -p "$(dirname "$proxy")"
+      run rm -f "$proxy"
+      run cp "$(readlink -f /opt/homebrew/bin/bob)" "$proxy"
+      run chmod 755 "$proxy"
+    fi
   '';
 
   # Register Rectangle as a login item on macOS startup
