@@ -226,7 +226,10 @@ nix-reload() {
   sudo -v # cache credentials once for darwin-rebuild
   mkdir -p ~/.config
   echo "$profile" > ~/.config/nix-profile
-  darwin-rebuild switch --flake "$HOME/dotfiles/nix-darwin/.config/nix-darwin#$profile"
+  if darwin-rebuild switch --flake "$HOME/dotfiles/nix-darwin/.config/nix-darwin#$profile"; then
+    nix-collect-garbage --delete-older-than 14d
+    sudo nix-collect-garbage --delete-older-than 14d
+  fi
   rm -rf "$ZSH_INIT_CACHE"
   stow -d "$HOME/dotfiles" local-bin pi
   command -v rex >/dev/null 2>&1 && rex config reload

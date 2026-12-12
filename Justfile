@@ -11,6 +11,8 @@ _nix_profile := trim(shell("""
 
 reload profile=_nix_profile:
   darwin-rebuild switch --flake ~/dotfiles/nix-darwin/.config/nix-darwin#{{profile}}
+  nix-collect-garbage --delete-older-than 14d
+  sudo nix-collect-garbage --delete-older-than 14d
   just stow-all
   rex config reload
 
