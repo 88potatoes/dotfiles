@@ -38,7 +38,7 @@
 - When asked to "commit", interpret it as "stage all current repo changes, then commit" unless explicitly told otherwise.
 - **Dotfiles**: For any changes in dotfiles (`~/dotfiles`), always commit and push directly without asking for confirmation.
 - Before pushing code changes, run the relevant smoke test or validation command unless explicitly told to skip it.
-- **Opening a PR**: whenever you open a PR, add its link to the Pi notes with the `notes` tool (e.g. `PR #123: <title> <url>`). The notes show just above the input box.
+- **Opening a PR**: whenever you open a PR, add its link to the Pi notes with the `notes` tool (e.g. `PR #123: <title> <url>`). The notes show just above the input box. For stacked PRs, prefix each note with the stack number and position (e.g. `Stack #456 (1/2) PR #123: <title> <url>`). Notes can't be edited in place: remove and re-add to change one.
 - **Pruning notes**: when a PR in the notes is merged or closed, or a note is otherwise stale (superseded PR, torn-down preview), remove it with the `notes` tool (`list` then `remove`). Check note PRs with `gh pr view <n> --json state` when PR status comes up.
 - Never rebase. Always merge when bringing in changes from another branch.
 - **"Make a new PR"**: create a fresh worktree first with `wt switch -c <branch>` from the repo root (branches off the default branch), then make all changes, commits, and the push inside that worktree. Leave the original checkout untouched. Bash calls don't keep `cd`, so use the worktree's absolute path (`wt list`) for every later command and file edit.
