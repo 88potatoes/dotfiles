@@ -29,10 +29,9 @@ rex.bind("cmd+d", "pane.split", { direction = "right" })
 rex.bind("cmd+opt+left", "client.tab.previous")
 rex.bind("cmd+opt+right", "client.tab.next")
 
--- cmd+arrow = move between panes in the current tab
+-- shift+opt+arrow = move between panes in the current tab
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
-  rex.unbind("cmd+" .. direction)
-  rex.bind("cmd+" .. direction, "pane.focus", { direction = direction })
+  rex.bind("shift+opt+" .. direction, "pane.focus", { direction = direction })
 end
 
 -- keybind = opt+left=unbind, opt+right=unbind
