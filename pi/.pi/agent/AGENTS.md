@@ -71,6 +71,8 @@
 
 ## Testing
 
+- When I ask you to test that a feature or flow "actually" works (e.g. "test that the upload is still fine"), verify it in a real browser with Playwright (drive the UI end to end), not just unit tests.
+- Prefer table-driven tests (`it.each` / parametrized scenarios) over many standalone tests when cases share a shape.
 - For table-driven tests with multiple related fields, prefer a frozen dataclass scenario object with named fields and readable scenario constructors over positional pytest parameter tuples. Use the dataclass field names to make each case self-documenting.
 
 ## TypeScript / JavaScript
