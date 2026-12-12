@@ -44,6 +44,7 @@
       "temporal"
     ];
     casks = [
+      "devin-cli"
       "karabiner-elements"
       "font-iosevka"
       "font-iosevka-nerd-font"
