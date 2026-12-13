@@ -73,6 +73,7 @@
       "todoist-app"
       "helium-browser"
       "handy"
+      "tailscale-app"
     ];
   };
 }
