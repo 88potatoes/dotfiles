@@ -148,7 +148,7 @@ float_toggle_action({
   name = "lazygit_float",
   title = "Toggle floating lazygit",
   prefix = "lazygit ",
-  command = { "lazygit" },
+  command = { "zsh", "-ic", "lazygit" },
 })
 rex.bind("cmd+opt+l", "lazygit_float")
 
