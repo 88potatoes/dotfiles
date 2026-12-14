@@ -32,6 +32,8 @@ username: { config, pkgs, lib, ... }: {
 
     "rex/init.lua".source = ../home/rex/init.lua;
 
+    "fish/config.fish".source = ../home/fish/config.fish;
+
     "wezterm/wezterm.lua".source = ../home/wezterm/wezterm.lua;
 
     "karabiner/karabiner.json".source = ../home/karabiner/karabiner.json;

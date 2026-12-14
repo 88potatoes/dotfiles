@@ -148,7 +148,7 @@ float_toggle_action({
   name = "lazygit_float",
   title = "Toggle floating lazygit",
   prefix = "lazygit ",
-  command = { "zsh", "-ic", "lazygit" },
+  command = { "fish", "-ic", "lazygit" },
 })
 rex.bind("cmd+opt+l", "lazygit_float")
 
@@ -156,7 +156,7 @@ float_toggle_action({
   name = "hunk_float",
   title = "Toggle floating hunk diff of working tree vs main",
   prefix = "hunk ",
-  command = { "zsh", "-ic", "hdw || read -k1 '?hunk failed. Press any key to close.'" },
+  command = { "fish", "-ic", "hdw; or read -n1 -P 'hunk failed. Press any key to close.'" },
 })
 rex.bind("cmd+opt+;", "hunk_float")
 
@@ -174,7 +174,7 @@ rex.action({
           flavor = "com.superlogical.terminal.shell",
           label = "run " .. args.command,
           options = {
-            command = { "zsh", "-ic", args.command .. "\nexec zsh -i" },
+            command = { "fish", "-ic", args.command .. "\nexec fish -i" },
             cwd = args.cwd or os.getenv("HOME"),
           },
         },
@@ -235,7 +235,7 @@ rex.action({
             block = {
               flavor = "com.superlogical.terminal.shell",
               options = {
-                command = { "zsh", "-ic", 'wt switch -c "$1"; exec zsh -i', "worktree-session", branch },
+                command = { "fish", "-ic", 'wt switch -c $argv[1]; exec fish -i', branch },
                 cwd = cwd,
               },
             },
@@ -270,7 +270,7 @@ rex.action({
             block = {
               flavor = "com.superlogical.terminal.shell",
               options = {
-                command = { "zsh", "-ic", 'ticket-session "$1" "$2"; exec zsh -i', "ticket-session", home .. "/Code/" .. repo, ref },
+                command = { "fish", "-ic", 'ticket-session $argv[1] $argv[2]; exec fish -i', home .. "/Code/" .. repo, ref },
                 cwd = home .. "/Code/" .. repo,
               },
             },
@@ -315,7 +315,7 @@ rex.action({
         flavor = "com.superlogical.terminal.shell",
         label = label,
         options = {
-          command = { "zsh", "-ic", 'babysit-pr "$1" "$2"; exec zsh -i', "babysit-pr", cwd, ref },
+          command = { "fish", "-ic", 'babysit-pr $argv[1] $argv[2]; exec fish -i', cwd, ref },
           cwd = cwd,
         },
       },
