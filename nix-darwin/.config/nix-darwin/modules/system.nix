@@ -50,7 +50,9 @@ in {
 
   # ── Shell ──────────────────────────────────────────
   programs.zsh.enable = true;
-  environment.shells = [ pkgs.zsh ];
+  # fish is the login shell (set in postActivation below); zsh stays installed
+  programs.fish.enable = true;
+  environment.shells = [ pkgs.zsh pkgs.fish ];
 
   # ── Environment ─────────────────────────────────────
   environment.variables = {
@@ -91,6 +93,14 @@ in {
   system.activationScripts.postActivation.text = ''
     if [ -x /opt/homebrew/bin/defaultbrowser ]; then
       sudo -u ${username} /opt/homebrew/bin/defaultbrowser helium || true
+    fi
+
+    # Login shell: fish. nix-darwin only manages shells for users.knownUsers,
+    # so set it directly. To go back to zsh, change this path to /bin/zsh.
+    login_shell=/run/current-system/sw/bin/fish
+    if [ "$(dscl . -read /Users/${username} UserShell | awk '{print $2}')" != "$login_shell" ]; then
+      echo "Setting login shell for ${username} to $login_shell"
+      dscl . -create /Users/${username} UserShell "$login_shell"
     fi
   '';
 
