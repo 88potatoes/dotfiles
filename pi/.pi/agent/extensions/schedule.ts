@@ -13,6 +13,7 @@ interface ScheduledItem {
   message: string;
   dueAt: number;
   createdAt: number;
+  sessionId: string;
 }
 
 interface ScheduleState {
@@ -78,6 +79,7 @@ export default function scheduleExtension(pi: ExtensionAPI) {
   const timers = new Map<number, ReturnType<typeof setTimeout>>();
   let statusTimer: ReturnType<typeof setInterval> | undefined;
   let currentCtx: ExtensionContext | undefined;
+  let sessionId = "";
 
   const snapshot = (): ScheduleState => ({ items: [...state.items], nextId: state.nextId });
 
@@ -129,6 +131,7 @@ export default function scheduleExtension(pi: ExtensionAPI) {
   const restore = (ctx: ExtensionContext) => {
     clearTimers();
     currentCtx = ctx;
+    sessionId = ctx.sessionManager.getSessionId();
     state = { items: [], nextId: 1 };
     for (const entry of ctx.sessionManager.getBranch()) {
       if (entry.type === "custom" && entry.customType === ENTRY_TYPE) {
@@ -143,6 +146,7 @@ export default function scheduleExtension(pi: ExtensionAPI) {
         if (details && !details.error) state = { items: [...details.items], nextId: details.nextId };
       }
     }
+    state = { ...state, items: state.items.filter((item) => item.sessionId === sessionId) };
     for (const item of state.items) arm(item);
     renderStatus();
     if (!statusTimer) statusTimer = setInterval(renderStatus, 15_000);
@@ -175,7 +179,13 @@ export default function scheduleExtension(pi: ExtensionAPI) {
     if (dueAt - now > MAX_DELAY_MS) {
       return { text: "Can't schedule more than 7 days ahead", error: "too far ahead" };
     }
-    const item: ScheduledItem = { id: state.nextId, message: body, dueAt, createdAt: now };
+    const item: ScheduledItem = {
+      id: state.nextId,
+      message: body,
+      dueAt,
+      createdAt: now,
+      sessionId,
+    };
     state = { items: [...state.items, item], nextId: state.nextId + 1 };
     arm(item);
     renderStatus();
