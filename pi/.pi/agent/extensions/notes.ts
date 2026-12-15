@@ -5,7 +5,7 @@ import { Type } from "typebox";
 
 const ENTRY_TYPE = "notes";
 const TOOL_NAME = "notes";
-const TOGGLE_KEY = "alt+n";
+const TOGGLE_KEY = "ctrl+shift+n";
 
 interface NotesDetails {
   notes: string[];
