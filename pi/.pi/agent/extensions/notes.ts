@@ -1,10 +1,11 @@
 import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { Text, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import { MouseRegion, Text, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
 const ENTRY_TYPE = "notes";
 const TOOL_NAME = "notes";
+const TOGGLE_KEY = "alt+n";
 
 interface NotesDetails {
   notes: string[];
@@ -19,8 +20,11 @@ const NotesParams = Type.Object({
 
 export default function notesExtension(pi: ExtensionAPI) {
   let notes: string[] = [];
+  let hidden = false;
+  let lastCtx: ExtensionContext | undefined;
 
   const render = (ctx: ExtensionContext) => {
+    lastCtx = ctx;
     if (!ctx.hasUI) return;
     if (notes.length === 0) {
       ctx.ui.setWidget("notes", undefined);
@@ -28,20 +32,38 @@ export default function notesExtension(pi: ExtensionAPI) {
     }
     ctx.ui.setWidget(
       "notes",
-      (_tui, theme) => ({
-        render(width: number): string[] {
-          const lines = notes.flatMap((note, index) =>
-            wrapTextWithAnsi(
-              `${theme.fg("accent", `${index + 1}.`)} ${theme.fg("text", note)}`,
-              Math.max(1, width - 2),
-            ).map((line) => ` ${line}`),
-          );
-          return [theme.fg("muted", " Notes"), ...lines];
-        },
-        invalidate() {},
-      }),
+      (tui, theme) => {
+        const body = {
+          render(width: number): string[] {
+            const header = theme.fg(
+              "muted",
+              ` ${hidden ? "▸" : "▾"} Notes (${notes.length}) · ${TOGGLE_KEY} or click to ${hidden ? "show" : "hide"}`,
+            );
+            if (hidden) return [header];
+            const lines = notes.flatMap((note, index) =>
+              wrapTextWithAnsi(
+                `${theme.fg("accent", `${index + 1}.`)} ${theme.fg("text", note)}`,
+                Math.max(1, width - 2),
+              ).map((line) => ` ${line}`),
+            );
+            return [header, ...lines];
+          },
+          invalidate() {},
+        };
+        return new MouseRegion(body, (event) => {
+          if (event.type !== "click" || event.button !== "left" || event.y !== 0) return undefined;
+          toggle(ctx);
+          tui.requestRender();
+          return { handled: true };
+        });
+      },
       { placement: "aboveEditor" },
     );
+  };
+
+  const toggle = (ctx: ExtensionContext) => {
+    hidden = !hidden;
+    render(ctx);
   };
 
   const restore = (ctx: ExtensionContext) => {
@@ -132,11 +154,20 @@ export default function notesExtension(pi: ExtensionAPI) {
     },
   });
 
+  pi.registerShortcut(TOGGLE_KEY, {
+    description: "Show or hide the notes above the input",
+    handler: (ctx) => toggle(lastCtx ?? ctx),
+  });
+
   pi.registerCommand("note", {
-    description: "Notes above the input: /note <text> | /note rm <n> | /note clear",
+    description: "Notes above the input: /note <text> | /note rm <n> | /note clear | /note toggle",
     handler: async (args, ctx) => {
       const input = args.trim();
       const [first, second] = input.split(/\s+/);
+      if (input === "toggle") {
+        toggle(ctx);
+        return;
+      }
       const result =
         input === ""
           ? apply("list", {})
