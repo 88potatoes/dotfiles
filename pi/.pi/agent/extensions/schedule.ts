@@ -1,12 +1,13 @@
 import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { Text } from "@earendil-works/pi-tui";
+import { Text, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
 const ENTRY_TYPE = "schedule";
 const MESSAGE_TYPE = "scheduled-message";
 const TOOL_NAME = "schedule";
 const MAX_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
+const SNOOZE_MS = 10 * 60 * 1000;
 
 interface ScheduledItem {
   id: number;
@@ -74,6 +75,10 @@ function describe(item: ScheduledItem, now = Date.now()): string {
   return `#${item.id} in ${formatIn(item.dueAt - now)} (${formatClock(item.dueAt)}): ${item.message}`;
 }
 
+const byDue = (items: ScheduledItem[]) => [...items].sort((a, b) => a.dueAt - b.dueAt);
+
+type ManagerResult = { kind: "fire"; id: number } | { kind: "new" } | undefined;
+
 export default function scheduleExtension(pi: ExtensionAPI) {
   let state: ScheduleState = { items: [], nextId: 1 };
   const timers = new Map<number, ReturnType<typeof setTimeout>>();
@@ -86,14 +91,31 @@ export default function scheduleExtension(pi: ExtensionAPI) {
   const renderStatus = () => {
     if (!currentCtx?.hasUI) return;
     if (state.items.length === 0) {
-      currentCtx.ui.setStatus(TOOL_NAME, undefined);
+      currentCtx.ui.setWidget(TOOL_NAME, undefined);
       return;
     }
-    const next = Math.min(...state.items.map((item) => item.dueAt));
-    currentCtx.ui.setStatus(
+    currentCtx.ui.setWidget(
       TOOL_NAME,
-      `⏰ ${state.items.length} scheduled · next in ${formatIn(next - Date.now())}`,
+      (_tui, theme) => ({
+        render(width: number): string[] {
+          const now = Date.now();
+          const lines = byDue(state.items).map((item) =>
+            truncateToWidth(
+              ` ${theme.fg("accent", `⏰ in ${formatIn(item.dueAt - now)}`)} ${theme.fg("dim", formatClock(item.dueAt))} ${theme.fg("text", item.message)}`,
+              width,
+            ),
+          );
+          return [theme.fg("muted", " Scheduled · /schedule to manage"), ...lines];
+        },
+        invalidate() {},
+      }),
+      { placement: "aboveEditor" },
     );
+  };
+
+  const persist = () => {
+    pi.appendEntry(ENTRY_TYPE, snapshot());
+    renderStatus();
   };
 
   const clearTimers = () => {
@@ -149,7 +171,7 @@ export default function scheduleExtension(pi: ExtensionAPI) {
     state = { ...state, items: state.items.filter((item) => item.sessionId === sessionId) };
     for (const item of state.items) arm(item);
     renderStatus();
-    if (!statusTimer) statusTimer = setInterval(renderStatus, 15_000);
+    if (!statusTimer) statusTimer = setInterval(renderStatus, 10_000);
   };
 
   const add = ({
@@ -201,6 +223,106 @@ export default function scheduleExtension(pi: ExtensionAPI) {
     state = { ...state, items: state.items.filter((candidate) => candidate.id !== item.id) };
     renderStatus();
     return { text: `Cancelled #${item.id}: ${item.message}` };
+  };
+
+  const snooze = (id: number, ms: number) => {
+    const item = state.items.find((candidate) => candidate.id === id);
+    if (!item) return;
+    const moved = { ...item, dueAt: Math.max(item.dueAt, Date.now()) + ms };
+    state = { ...state, items: state.items.map((candidate) => (candidate.id === id ? moved : candidate)) };
+    arm(moved);
+    persist();
+  };
+
+  const openManager = (ctx: ExtensionContext) =>
+    ctx.ui.custom<ManagerResult>((tui, theme, keybindings, done) => {
+      let selected = 0;
+      const expanded = new Set<number>();
+      const tick = setInterval(() => tui.requestRender(), 1_000);
+      const finish = (result: ManagerResult) => {
+        clearInterval(tick);
+        done(result);
+      };
+      const items = () => byDue(state.items);
+
+      return {
+        render(width: number): string[] {
+          const now = Date.now();
+          const list = items();
+          selected = Math.min(selected, Math.max(0, list.length - 1));
+          const lines = [theme.fg("accent", theme.bold("⏰ Scheduled messages"))];
+          if (list.length === 0) lines.push(theme.fg("dim", "  Nothing scheduled"));
+          list.forEach((item, index) => {
+            const active = index === selected;
+            const head = `${active ? theme.fg("accent", "›") : " "} ${theme.fg("accent", `#${item.id}`)} ${theme.fg("warning", `in ${formatIn(item.dueAt - now)}`)} ${theme.fg("dim", `at ${formatClock(item.dueAt)}`)}`;
+            if (expanded.has(item.id)) {
+              lines.push(head);
+              for (const line of wrapTextWithAnsi(item.message, Math.max(1, width - 4))) {
+                lines.push(`    ${theme.fg("text", line)}`);
+              }
+            } else {
+              lines.push(`${head} ${active ? theme.fg("text", item.message) : theme.fg("muted", item.message)}`);
+            }
+          });
+          lines.push(
+            "",
+            theme.fg("dim", "↑↓ move · enter expand · c cancel · s snooze 10m · f fire now · n new · esc close"),
+          );
+          return lines.map((line) => truncateToWidth(line, width));
+        },
+        handleInput(data: string): void {
+          const list = items();
+          const item = list[selected];
+          if (keybindings.matches(data, "tui.select.cancel") || data === "q") {
+            finish(undefined);
+            return;
+          }
+          if (data === "n") {
+            finish({ kind: "new" });
+            return;
+          }
+          if (keybindings.matches(data, "tui.select.up")) {
+            selected = (selected - 1 + list.length) % Math.max(1, list.length);
+          } else if (keybindings.matches(data, "tui.select.down")) {
+            selected = (selected + 1) % Math.max(1, list.length);
+          } else if (!item) {
+            return;
+          } else if (keybindings.matches(data, "tui.select.confirm")) {
+            if (expanded.has(item.id)) expanded.delete(item.id);
+            else expanded.add(item.id);
+          } else if (data === "c" || data === "d") {
+            cancel(item.id);
+            persist();
+          } else if (data === "s") {
+            snooze(item.id, SNOOZE_MS);
+          } else if (data === "f") {
+            finish({ kind: "fire", id: item.id });
+            return;
+          } else {
+            return;
+          }
+          tui.requestRender();
+        },
+        invalidate() {},
+      };
+    });
+
+  const manage = async (ctx: ExtensionContext) => {
+    for (;;) {
+      const result = await openManager(ctx);
+      if (result?.kind === "fire") {
+        fire(result.id);
+        return;
+      }
+      if (result?.kind !== "new") return;
+      const delay = await ctx.ui.input("When? (e.g. 10m, 1h30m)", "10m");
+      if (!delay) continue;
+      const message = await ctx.ui.input("Message to send yourself");
+      if (!message) continue;
+      const outcome = add({ in: delay, message });
+      if (outcome.error) ctx.ui.notify(outcome.text, "error");
+      else persist();
+    }
   };
 
   const list = (): Outcome => ({
@@ -266,10 +388,14 @@ export default function scheduleExtension(pi: ExtensionAPI) {
   });
 
   pi.registerCommand("schedule", {
-    description: "Message yourself later: /schedule 10m <message> | /schedule list | /schedule cancel <id>",
+    description: "Message yourself later: /schedule (manage) | /schedule 10m <message> | /schedule list | /schedule cancel <id>",
     handler: async (args, ctx) => {
       currentCtx = ctx;
       const input = args.trim();
+      if (input === "" && ctx.mode === "tui") {
+        await manage(ctx);
+        return;
+      }
       const [first = "", ...rest] = input.split(/\s+/);
       const result =
         input === "" || first === "list"
