@@ -1,0 +1,20 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "open-pr",
+  "title": "Open PR",
+  "description": "Open the PR whose number is in the clipboard, after picking the repo",
+  "icon": "icon.png",
+  "author": "ericlang",
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "open-pr",
+      "title": "Open PR from Clipboard",
+      "description": "Reads a PR number (123 or #123) from the clipboard, then opens it in the repo you pick",
+      "mode": "view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.21"
+  }
+}
