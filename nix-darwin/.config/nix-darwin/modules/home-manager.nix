@@ -128,7 +128,7 @@ username: { config, pkgs, lib, ... }: {
   # Note: The parent directories must be real directories (not symlinks),
   # because Swift's FileManager.contentsOfDirectory fails with ENOTDIR on symlinked folders.
   home.activation.setupTinycast = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    APP_DIR="$HOME/Library/Application Support/com.tinycast.app"
+    APP_DIR="$HOME/Library/Application Support/com.abueammar.tinycast"
     mkdir -p "$APP_DIR"
 
     # Extensions

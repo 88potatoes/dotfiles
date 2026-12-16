@@ -55,7 +55,7 @@
       "com.google.Chrome" = {
         GenAILocalFoundationalModelSettings = 1;
       };
-      "com.tinycast.app" = {
+      "com.abueammar.tinycast" = {
         searchScopes = [
           "/Applications"
           "/Applications/Utilities"
@@ -73,6 +73,9 @@
         calendarMenuBarDisplay = 0;
         "hotkey.togglePalette" = "{\"combo\":{\"_0\":{\"carbonModifiers\":256,\"carbonKeyCode\":49}}}";
         "hotkey.command:clipboard-history" = "{\"combo\":{\"_0\":{\"carbonKeyCode\":9,\"carbonModifiers\":768}}}";
+        "hotkey.extensionCommand.extension:stickers/stickers" = "{\"combo\":{\"_0\":{\"carbonKeyCode\":1,\"carbonModifiers\":768}}}";
+        "hotkey.extensionCommand.extension:stickers/save-sticker" = "{\"combo\":{\"_0\":{\"carbonKeyCode\":1,\"carbonModifiers\":2560}}}";
+        "hotkey.extensionCommand.extension:open-pr/open-pr" = "{\"combo\":{\"_0\":{\"carbonKeyCode\":35,\"carbonModifiers\":2304}}}";
       };
     };
   };
