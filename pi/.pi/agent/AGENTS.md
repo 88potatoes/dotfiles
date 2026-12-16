@@ -70,6 +70,7 @@
 ## Subagents
 
 - Default to using subagents for tasks. Delegate execution, investigation, and multi-step work to appropriate subagents rather than doing everything in the primary session.
+- When I say "make a subagent", open it in Rex as a new pane next to this session (not Orca, cmux or a new Ghostty window): write the brief to a file in the worktree, then `rex split -b "$REX_BLOCK" --focus=false --interactive -- zsh -lc "cd <worktree> && pi '<prompt pointing at the brief>'"`. Check it started with `rex capture -b <block>`.
 
 ## Testing
 
