@@ -160,31 +160,13 @@ float_toggle_action({
 })
 rex.bind("cmd+opt+;", "hunk_float")
 
-rex.action({
-  name = "nvim_tab",
-  title = "Open nvim in a new tab",
-  run = function(ctx)
-    local process = rex.call("block.method", {
-      session_id = ctx.session_id,
-      block_id = ctx.block_id,
-      method = "process",
-      args = {},
-    })
-    local cwd = process.foreground and process.foreground.cwd or os.getenv("HOME")
-    rex.call("session.new_window", {
-      session_id = ctx.session_id,
-      window_label = "nvim",
-      layout = {
-        block = {
-          flavor = "com.superlogical.terminal.shell",
-          label = "nvim",
-          options = { command = { "fish", "-ic", "nvim" }, cwd = cwd },
-        },
-      },
-    })
-  end,
+float_toggle_action({
+  name = "nvim_float",
+  title = "Toggle floating nvim",
+  prefix = "nvim ",
+  command = { "fish", "-ic", "nvim" },
 })
-rex.bind("cmd+opt+.", "nvim_tab")
+rex.bind("cmd+opt+.", "nvim_float")
 
 rex.action({
   name = "run_float",
