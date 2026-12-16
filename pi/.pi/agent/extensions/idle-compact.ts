@@ -50,12 +50,10 @@ export default function (pi: ExtensionAPI) {
     });
   };
 
-  pi.on("session_start", async (_event, ctx) => {
-    ctx.ui.setStatus(STATUS_KEY, "idle-compact: on");
-  });
-
   pi.on("agent_settled", async (_event, ctx) => {
-    cancel();
+    cancel(ctx);
+    const percent = ctx.getContextUsage()?.percent;
+    if (percent == null || percent < MIN_PERCENT) return;
     const at = new Date(Date.now() + IDLE_MINUTES * 60_000);
     const hhmm = at.toTimeString().slice(0, 5);
     ctx.ui.setStatus(STATUS_KEY, `idle-compact: ${hhmm}`);
