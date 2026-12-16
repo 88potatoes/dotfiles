@@ -24,5 +24,5 @@ Stickers are plain files in `~/Pictures/Stickers` (changeable via the "Stickers 
 
 - Lives in dotfiles at `nix-darwin/.config/nix-darwin/home/tinycast/extensions/stickers`.
 - The `setupTinycast` home-manager activation symlinks it into
-  `~/Library/Application Support/com.tinycast.app/extensions/` and restarts Tinycast.
+  `~/Library/Application Support/com.abueammar.tinycast/extensions/` and restarts Tinycast.
 - Plain CommonJS, no build step (same as `tinycast-utils`).
