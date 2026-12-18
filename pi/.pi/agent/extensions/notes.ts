@@ -155,7 +155,7 @@ export default function notesExtension(pi: ExtensionAPI) {
       if (ref.repo) args.push("-R", ref.repo);
       const { stdout } = await run("gh", args, { cwd, timeout: 20_000 });
       const state = stdout.trim();
-      if (state === "MERGED" || state === "CLOSED") finishedStates.set(key, state);
+      if (state === "MERGED") finishedStates.set(key, state);
       return state;
     } catch {
       return undefined;
